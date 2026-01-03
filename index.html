@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestros Recuerdos</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: "Times New Roman", serif;
+    overflow-x: hidden;
+}
+
+/* CONTENEDOR */
+.contenedor {
+    max-width: 700px;
+    margin: auto;
+    padding: 20px 15px 40px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+h1 {
+    font-size: 26px;
+    margin: 10px 0 8px;
+    letter-spacing: 1px;
+}
+
+.frase {
+    font-size: 18px;
+    margin: 8px 0 16px;
+    line-height: 1.4;
+}
+
+/* FOTO */
+.foto {
+    width: 90%;
+    max-width: 420px;
+    height: auto;
+    border-radius: 6px;
+    opacity: 0;
+    animation: entrar 1.6s ease forwards;
+}
+
+@keyframes entrar {
+    from { opacity: 0; transform: translateX(50px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+/* TE AMO */
+.final {
+    font-size: 28px;
+    margin-top: 14px;
+    letter-spacing: 3px;
+}
+
+/* CORAZONES */
+.corazon {
+    position: fixed;
+    top: -20px;
+    font-size: 12px;
+    color: #ff4d6d;
+    animation: caer linear forwards;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+@keyframes caer {
+    to { transform: translateY(110vh); }
+}
+
+.explosion {
+    position: fixed;
+    font-size: 10px;
+    color: #ff4d6d;
+    animation: explotar 0.5s ease-out forwards;
+    z-index: 9999;
+}
+
+@keyframes explotar {
+    to { transform: scale(2); opacity: 0; }
+}
+
+/* MEME (MÁS GRANDE) */
+#meme {
+    position: fixed;
+    width: 85px;        /* 👈 MÁS GRANDE */
+    height: 85px;       /* 👈 MÁS GRANDE */
+    border-radius: 50%;
+    object-fit: cover;
+    z-index: 9998;
+    cursor: pointer;
+}
+
+/* SUSTO */
+#sustoPantalla {
+    position: fixed;
+    inset: 0;
+    background: black;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+#sustoPantalla img {
+    max-width: 90%;
+    max-height: 90%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+    <h1>Nuestros Recuerdos</h1>
+
+    <div class="frase" id="texto">
+        No tienes idea de cuánto transformaste mi mundo desde que llegaste.
+    </div>
+
+    <img id="foto" class="foto" src="foto1.jpeg">
+
+    <div class="final">TE AMO</div>
+</div>
+
+<img id="meme" src="meme1.jpg">
+
+<div id="sustoPantalla">
+    <img src="susto.png">
+</div>
+
+<audio id="musica" src="musica.mp3" loop></audio>
+<audio id="audioSusto" src="susto.mp3"></audio>
+
+<script>
+/* FOTOS */
+let fotos = [];
+for (let i = 1; i <= 40; i++) fotos.push(`foto${i}.jpeg`);
+
+let frases = [
+    "No tienes idea de cuánto transformaste mi mundo desde que llegaste.",
+    "Un año juntos y aún me sorprendes todos los días.",
+    "Amarte ha sido la decisión más bonita de mi vida.",
+    "Sueño con una familia contigo, con risas y momentos eternos.",
+    "Imagino a nuestro hijo creciendo rodeado de amor.",
+    "Quiero caminar contigo toda la vida.",
+    "Este es solo el comienzo de todo lo que nos espera."
+];
+
+let i = 0;
+const img = document.getElementById("foto");
+const txt = document.getElementById("texto");
+
+setInterval(() => {
+    img.style.animation = "none";
+    img.offsetHeight;
+    img.style.animation = "entrar 1.6s ease forwards";
+
+    img.src = fotos[i % fotos.length];
+    txt.innerText = frases[i % frases.length];
+    i++;
+}, 5000);
+
+/* MUSICA */
+const musica = document.getElementById("musica");
+let musicaOk = false;
+
+document.addEventListener("click", () => {
+    if (!musicaOk) {
+        musica.play().catch(()=>{});
+        musicaOk = true;
+    }
+});
+
+/* CORAZONES */
+setInterval(() => {
+    const c = document.createElement("div");
+    c.className = "corazon";
+    c.innerText = "❤";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.animationDuration = (3 + Math.random() * 2) + "s";
+    document.body.appendChild(c);
+
+    setTimeout(() => {
+        const e = document.createElement("div");
+        e.className = "explosion";
+        e.innerText = "❤";
+        e.style.left = c.offsetLeft + "px";
+        e.style.top = window.innerHeight + "px";
+        document.body.appendChild(e);
+        setTimeout(()=>e.remove(),500);
+        c.remove();
+    }, 3500);
+}, 350);
+
+/* MEME REBOTANDO */
+const meme = document.getElementById("meme");
+let x = 50, y = 200, vx = 1.1, vy = 1.3;
+
+function mover() {
+    x += vx;
+    y += vy;
+
+    if (x <= 0 || x + meme.offsetWidth >= window.innerWidth) vx *= -1;
+    if (y <= 0 || y + meme.offsetHeight >= window.innerHeight) vy *= -1;
+
+    meme.style.left = x + "px";
+    meme.style.top = y + "px";
+    requestAnimationFrame(mover);
+}
+mover();
+
+/* SUSTO */
+const susto = document.getElementById("sustoPantalla");
+const audioSusto = document.getElementById("audioSusto");
+
+function activarSusto() {
+    musica.pause();
+    susto.style.display = "flex";
+    audioSusto.currentTime = 0;
+    audioSusto.play();
+
+    setTimeout(() => {
+        susto.style.display = "none";
+        audioSusto.pause();
+        if (musicaOk) musica.play().catch(()=>{});
+    }, 2000);
+}
+
+meme.addEventListener("click", activarSusto);
+meme.addEventListener("touchstart", activarSusto);
+</script>
+
+</body>
+</html>
+
+
